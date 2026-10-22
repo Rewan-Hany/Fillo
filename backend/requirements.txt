@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pymupdf
+pillow
+easyocr
+scikit-fuzzy
+numpy
+networkx
+scipy
+playwright
+pytest
+httpx
+python-dotenv
+# optional: sentence-transformers  (set FILLO_EMBEDDINGS=1)
