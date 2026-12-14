@@ -62,7 +62,8 @@ def run(fields, plan, profile, doc_text, tone="professional", language="auto", i
     by_id, rows, todo = {f["id"]: f for f in fields}, {r["field_id"]: r for r in plan}, []
     for r in plan:
         f = by_id.get(r["field_id"])
-        if not f or r["value"] is not None: continue
+        ranking = r.get("ranking") or {}
+        if not f or r["value"] is not None or ranking.get("conflict") or ranking.get("manual_only"): continue
         if f["type"] == "checkbox" and CONSENT.search(f"{f['label']} {f.get('description', '')}"):
             r.update(status="needs_input" if f.get("required") else "skip", reason="Consent / terms boxes always need your own decision"); continue
         todo.append(f)

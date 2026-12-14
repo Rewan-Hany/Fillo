@@ -1,3 +1,26 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {font-family:"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+.overview {background:radial-gradient(ellipse at 105% 0%,#4338a0,transparent 66%),linear-gradient(115deg,#101838,#202660)}
+.steps {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 12px;color:#59677f}
+.steps li {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.steps li:not(:last-child){flex:1}
+.steps li:not(:last-child)::after{content:"";height:1px;flex:1;background:#cdd4e7;margin-left:4px}
+.steps b {display:grid;place-items:center;border:1px solid #dce0f0;background:white;border-radius:50%;width:28px;height:28px;font-size:13px}
+.steps [aria-current],.steps .done {color:#4338ca}
+.steps [aria-current] b {color:white;background:#4f46e5;border-color:#4f46e5;box-shadow:0 0 0 4px #e2e3ff}
+.steps .done b {background:#dcfce7;color:#076449;border-color:#bbf7d0}
+.dropzone:focus-within,button:focus-visible,summary:focus-visible {outline:3px solid #818cf8;outline-offset:3px}
+.dropzone > :not(input){pointer-events:none}
+button:disabled {cursor:not-allowed}
+input[type=checkbox] {accent-color:#4f46e5}
+input,select,fieldset {min-width:0;max-width:100%}
+@media (max-width:740px){
+ .steps{margin:20px 0;align-items:start;gap:0}
+ .steps li,.steps li:not(:last-child){flex:1;flex-direction:column;font-size:11px;gap:6px}
+ .steps li:not(:last-child)::after{display:none}
+ .overview{padding:16px}
+}
+@media (max-width:359px){.steps li{font-size:10px;white-space:normal;text-align:center}}

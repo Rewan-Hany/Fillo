@@ -10,10 +10,23 @@ def validate_url(url: str):
         ip = ipaddress.ip_address(ai[4][0].split("%")[0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved: raise ValueError("Private/internal addresses are blocked")
 
-JS = """() => {
- const lab = e => { let t=''; if(e.id){const l=document.querySelector(`label[for="${CSS.escape(e.id)}"]`); if(l)t=l.innerText;}
-   if(!t){const p=e.closest('label'); if(p)t=p.innerText;}
-   return (t||e.getAttribute('aria-label')||e.placeholder||e.name||'').trim(); };
+JS = r"""() => {
+ const clean = text => (text || '').replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').replace(/\s*\*\s*$/, '').trim();
+ const lab = e => {
+   const question=e.closest('[role="listitem"],[data-params]');
+   const heading=question?.querySelector('[role="heading"],h2,h3,h4');
+   const ids=(e.getAttribute('aria-labelledby')||'').trim().split(/\s+/);
+   const refs=ids.map(id=>document.getElementById(id)).filter(Boolean);
+   const title=refs.find(el=>el.matches('[role="heading"],h2,h3,h4'));
+   if (!['checkbox','radio'].includes(e.type) && clean(heading?.innerText))
+     return clean(heading.innerText);
+   if (title && clean(title.innerText)) return clean(title.innerText);
+   const labelled=clean(refs.map(el=>el.textContent).join(' '));
+   if(labelled) return labelled;
+   const label=e.labels?.[0]?.cloneNode(true);
+   label?.querySelectorAll('input,select,textarea').forEach(el=>el.remove());
+   return clean(label?.textContent)||clean(e.getAttribute('aria-label'))||clean(e.placeholder)||clean(e.name);
+ };
  const dsc = e => { const ids=(e.getAttribute('aria-describedby')||'').split(' ').filter(Boolean); let t=ids.map(i=>document.getElementById(i)?.innerText||'').join(' ').trim();
    if(!t){ const h=e.parentElement?.querySelector('small,.help,.hint,.description'); if(h&&!h.contains(e)) t=h.innerText; } return (t||e.title||'').trim(); };
  const sec = e => (e.closest('fieldset')?.querySelector('legend')?.innerText||'').trim();
@@ -40,7 +53,11 @@ def analyze(url: str) -> list[dict]:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b, pg = _open(p, url)
-        try: return pg.evaluate(JS)
+        try:
+            fields = pg.evaluate(JS)
+            if not fields or not any(f["label"] for f in fields):
+                raise ValueError("No question titles found. Use a public responder link, not the editor or preview.")
+            return fields
         finally: b.close()
 
 def fill(url: str, items: list[dict]) -> dict:

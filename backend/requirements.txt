@@ -13,4 +13,6 @@ playwright
 pytest
 httpx
 python-dotenv
-# optional: sentence-transformers  (set FILLO_EMBEDDINGS=1)
+onnxruntime
+tokenizers
+huggingface-hub
